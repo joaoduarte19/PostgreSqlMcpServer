@@ -10,7 +10,7 @@ var builder = Host.CreateApplicationBuilder(args);
 // Configure all logs to go to stderr (stdout is used for the MCP protocol messages).
 builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 
-var connString = Environment.GetEnvironmentVariable("PG_CONNECTION_STRING") ?? "Host=localhost;Port=5432;Database=ba_gua_pequenoprincipe_jrescola;Username=postgres;Password=postgres";
+var connString = Environment.GetEnvironmentVariable("PG_CONNECTION_STRING") ?? throw new Exception("Environment variable \"PG_CONNECTION_STRING\" not found.");
 
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connString);
 builder.Services.AddSingleton<NpgsqlDataSource>(dataSourceBuilder.Build());

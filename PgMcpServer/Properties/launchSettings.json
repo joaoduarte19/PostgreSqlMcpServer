@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "PgMcpServer": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "PG_CONNECTION_STRING": "Host=localhost;Port=5432;Database=jrpowerp_atend;Username=postgres;Password=postgres"
+      }
+    }
+  }
+} }
