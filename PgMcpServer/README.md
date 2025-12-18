@@ -19,16 +19,6 @@ See [aka.ms/nuget/mcp/guide](https://aka.ms/nuget/mcp/guide) for the full guide.
 
 Please note that this template is currently in an early preview stage. If you have feedback, please take a [brief survey](http://aka.ms/dotnet-mcp-template-survey).
 
-## Checklist before publishing to NuGet.org
-
-- Test the MCP server locally using the steps below.
-- Update the package metadata in the .csproj file, in particular the `<PackageId>`.
-- Update `.mcp/server.json` to declare your MCP server's inputs.
-  - See [configuring inputs](https://aka.ms/nuget/mcp/guide/configuring-inputs) for more details.
-- Pack the project using `dotnet pack`.
-
-The `bin/Release` directory will contain the package file (.nupkg), which can be [published to NuGet.org](https://learn.microsoft.com/nuget/nuget-org/publish-a-package).
-
 ## Developing locally
 
 To test this MCP server from source code (locally) without using a built MCP server package, you can configure your IDE to run the project directly using `dotnet run`.
@@ -52,50 +42,44 @@ To test this MCP server from source code (locally) without using a built MCP ser
 }
 ```
 
-## Testing the MCP Server
+## Build and publish docker
 
-Once configured, you can ask Copilot Chat for a random number, for example, `Give me 3 random numbers`. It should prompt you to use the `get_random_number` tool on the `PgMcpServer` MCP server and show you the results.
+To build and publish the MCP server as a Docker image, you can use the provided `Dockerfile` in the project. Here are the steps to build and push the Docker image:
+1. Build the Docker image:
+   ```bash
+   docker build -t registry.jrsistemas.net/dotnet/tools/pg-mcp-server .
+   ```
 
-## Publishing to NuGet.org
+2. Tag the Docker image with the appropriate version:
+   ```bash
+   docker tag registry.jrsistemas.net/dotnet/tools/pg-mcp-server registry.jrsistemas.net/dotnet/tools/pg-mcp-server:<version>
+   ```
 
-1. Run `dotnet pack -c Release` to create the NuGet package
-2. Publish to NuGet.org with `dotnet nuget push bin/Release/*.nupkg --api-key <your-api-key> --source https://api.nuget.org/v3/index.json`
+3. Push the Docker image to the registry:
+   ```bash
+   docker push registry.jrsistemas.net/dotnet/tools/pg-mcp-server:<version>
+   ```
+ 
 
-## Using the MCP Server from NuGet.org
+## Using with docker
 
-Once the MCP server package is published to NuGet.org, you can configure it in your preferred IDE. Both VS Code and Visual Studio use the `dnx` command to download and install the MCP server package from NuGet.org.
-
-- **VS Code**: Create a `<WORKSPACE DIRECTORY>/.vscode/mcp.json` file
-- **Visual Studio**: Create a `<SOLUTION DIRECTORY>\.mcp.json` file
-
-For both VS Code and Visual Studio, the configuration file uses the following server definition:
+Docker requires some additional configuration to allow the MCP server to connect to a PostgreSQL database running on the host machine.
 
 ```json
 {
   "servers": {
     "PgMcpServer": {
-      "type": "stdio",
-      "command": "dnx",
+      "command": "docker",
       "args": [
-        "<your package ID here>",
-        "--version",
-        "<your package version here>",
-        "--yes"
+        "run",
+        "--rm",
+        "-i",
+        "--add-host=host.docker.internal:host-gateway",
+        "-e",
+        "PG_CONNECTION_STRING=Host=host.docker.internal;Port=5432;Database=seu_banco;Username=postgres;Password=postgres;SearchPath=public;",
+        "registry.jrsistemas.net/dotnet/tools/pg-mcp-server:latest"
       ]
     }
   }
 }
 ```
-
-## More information
-
-.NET MCP servers use the [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) C# SDK. For more information about MCP:
-
-- [Official Documentation](https://modelcontextprotocol.io/)
-- [Protocol Specification](https://spec.modelcontextprotocol.io/)
-- [GitHub Organization](https://github.com/modelcontextprotocol)
-
-Refer to the VS Code or Visual Studio documentation for more information on configuring and using MCP servers:
-
-- [Use MCP servers in VS Code (Preview)](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
-- [Use MCP servers in Visual Studio (Preview)](https://learn.microsoft.com/visualstudio/ide/mcp-servers)
