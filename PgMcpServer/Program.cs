@@ -13,7 +13,7 @@ builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
 var connString = Environment.GetEnvironmentVariable("PG_CONNECTION_STRING") ?? throw new Exception("Environment variable \"PG_CONNECTION_STRING\" not found.");
 
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connString);
-builder.Services.AddSingleton<NpgsqlDataSource>(dataSourceBuilder.Build());
+builder.Services.AddSingleton(dataSourceBuilder.Build());
 
 builder.Services.AddSingleton<IDatabaseService, PostgreSqlService>();
 builder.Services.AddSingleton<PostgreSqlService>();

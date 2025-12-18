@@ -43,7 +43,10 @@ To test this MCP server from source code (locally) without using a built MCP ser
         "run",
         "--project",
         "<PATH TO PROJECT DIRECTORY>"
-      ]
+      ],
+	  "env": {
+	    "PG_CONNECTION_STRING": "Host=localhost;Port=5432;Database=seu_banco;Username=usuario;Password=senha"
+	  }
     }
   }
 }
